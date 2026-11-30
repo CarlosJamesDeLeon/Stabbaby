@@ -20,6 +20,7 @@ export function BookingSection({
   const [form, setForm] = useState({
     fullName: '',
     contactNumber: '',
+    email: '',
     prefTime: '',
     piercingType: selectedCategory || '',
     notes: '',
@@ -123,6 +124,7 @@ export function BookingSection({
       setForm({
         fullName: '',
         contactNumber: '',
+        email: '',
         prefTime: '',
         piercingType: '',
         notes: '',
@@ -190,7 +192,19 @@ export function BookingSection({
                 onChange={handleFormChange}
               />
             </div>
-
+            <div className="form-group">
+              <label htmlFor="contactNumber">Email</label>
+              <input
+                type="tel"
+                id="email"
+                name="email"
+                className="form-control"
+                required
+                placeholder="babesmith@email.com"
+                value={form.email}
+                onChange={handleFormChange}
+              />
+            </div>
             <div
               className="form-group"
               style={{ position: 'relative' }}
