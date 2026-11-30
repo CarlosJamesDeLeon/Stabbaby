@@ -24,6 +24,7 @@ export function BookingSection({
   const [form, setForm] = useState({
     fullName: '',
     contactNumber: '',
+    email: '',
     prefTime: '',
     piercingType: selectedCategory || '',
     notes: '',
@@ -154,6 +155,7 @@ export function BookingSection({
       const booking = await bookingApi.createBooking({
         fullName: form.fullName.trim(),
         contactNumber: form.contactNumber.trim(),
+        email: form.email.trim() || undefined,
         preferredDate: formattedDateValue,
         preferredTime: form.prefTime,
         piercingType: form.piercingType,
@@ -165,6 +167,7 @@ export function BookingSection({
       setForm({
         fullName: '',
         contactNumber: '',
+        email: '',
         prefTime: '',
         piercingType: '',
         notes: '',
@@ -245,6 +248,19 @@ export function BookingSection({
                   required
                   placeholder="0912 345 6789"
                   value={form.contactNumber}
+                  onChange={handleFormChange}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="email">Email</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  className="form-control"
+                  placeholder="babesmith@email.com"
+                  value={form.email}
                   onChange={handleFormChange}
                 />
               </div>

@@ -49,6 +49,7 @@ public class BookingService {
         booking.setReferenceCode(generateReferenceCode());
         booking.setFullName(request.fullName().trim());
         booking.setContactNumber(normalizeContact(request.contactNumber()));
+        booking.setEmail(request.email() == null ? null : request.email().trim());
         booking.setPreferredDate(request.preferredDate());
         booking.setPreferredTime(request.preferredTime());
         booking.setPiercingType(request.piercingType());

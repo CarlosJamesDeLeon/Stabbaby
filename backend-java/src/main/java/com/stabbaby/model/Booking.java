@@ -22,6 +22,9 @@ public class Booking {
     @Column(name = "contact_number", nullable = false, length = 20)
     private String contactNumber;
 
+    @Column(name = "email", length = 100)
+    private String email;
+
     @Column(name = "preferred_date", nullable = false)
     private LocalDate preferredDate;
 
@@ -69,6 +72,9 @@ public class Booking {
 
     public String getContactNumber() { return contactNumber; }
     public void setContactNumber(String contactNumber) { this.contactNumber = contactNumber; }
+
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
 
     public LocalDate getPreferredDate() { return preferredDate; }
     public void setPreferredDate(LocalDate preferredDate) { this.preferredDate = preferredDate; }

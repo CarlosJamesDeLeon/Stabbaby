@@ -1,6 +1,7 @@
 package com.stabbaby.dto;
 
 import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Email;
 
 import java.time.LocalDate;
 
@@ -13,6 +14,10 @@ public record BookingRequest(
         @NotBlank(message = "Contact number is required")
         @Pattern(regexp = "^[0-9+\\-\\s]{7,20}$", message = "Enter a valid contact number")
         String contactNumber,
+
+        @Email(message = "Enter a valid email address")
+        @Size(max = 100, message = "Email must be at most 100 characters")
+        String email,
 
         @NotNull(message = "Preferred date is required")
         @FutureOrPresent(message = "Preferred date cannot be in the past")

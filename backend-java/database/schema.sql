@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   reference_code  VARCHAR(20)  NOT NULL UNIQUE,
   full_name       VARCHAR(100) NOT NULL,
   contact_number  VARCHAR(20)  NOT NULL,
+  email           VARCHAR(100) NULL,
   preferred_date  DATE         NOT NULL,
   preferred_time  VARCHAR(10)  NOT NULL,
   piercing_type   VARCHAR(20)  NOT NULL,
@@ -45,3 +46,7 @@ CREATE TABLE IF NOT EXISTS blocked_dates (
   created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_blocked_date (date)
 );
+
+-- 5. Migration: add email column to existing bookings table (safe to run again)
+ALTER TABLE bookings
+  ADD COLUMN IF NOT EXISTS email VARCHAR(100) NULL AFTER contact_number;

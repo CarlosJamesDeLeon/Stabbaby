@@ -4,6 +4,7 @@ export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED';
 export interface BookingRequest {
   fullName: string;
   contactNumber: string;
+  email?: string;
   preferredDate: string;
   preferredTime: string; 
   piercingType: string;
@@ -15,6 +16,7 @@ export interface BookingResponse {
   referenceCode: string;
   fullName: string;
   contactNumber: string;
+  email: string | null;
   preferredDate: string;
   preferredTime: string;
   piercingType: string;
