@@ -17,15 +17,17 @@ const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-export const BookingSection: React.FC<BookingSectionProps> = ({
+export function BookingSection({
   selectedCategory,
   onShowToast,
-}) => {
-  const [fullName, setFullName] = useState('');
-  const [contactNumber, setContactNumber] = useState('');
-  const [prefTime, setPrefTime] = useState('');
-  const [piercingType, setPiercingType] = useState(selectedCategory || '');
-  const [notes, setNotes] = useState('');
+}: BookingSectionProps) {
+  const [form, setForm] = useState({
+    fullName: '',
+    contactNumber: '',
+    prefTime: '',
+    piercingType: selectedCategory || '',
+    notes: '',
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState<BookingResponse | null>(null);
 
@@ -62,7 +64,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
   useEffect(() => {
     if (selectedCategory) {
-      setPiercingType(selectedCategory);
+      setForm((prev) => ({ ...prev, piercingType: selectedCategory }));
       if (piercingSelectRef.current) {
         piercingSelectRef.current.style.borderColor = 'var(--pink-main)';
         piercingSelectRef.current.style.boxShadow = '0 0 15px rgba(232, 107, 168, 0.4)';
@@ -94,15 +96,15 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const prevMonth = () => {
+  function prevMonth() {
     setCurrentDate(new Date(year, month - 1, 1));
-  };
+  }
 
-  const nextMonth = () => {
+  function nextMonth() {
     setCurrentDate(new Date(year, month + 1, 1));
-  };
+  }
 
-  const handleSelectDay = async (dayNum: number) => {
+  async function handleSelectDay(dayNum: number) {
     const chosen = new Date(year, month, dayNum);
     chosen.setHours(0, 0, 0, 0);
     setSelectedDate(chosen);
@@ -117,16 +119,16 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     try {
       const avail = await studioApi.fetchDayAvailability(dateStr);
       setDayAvailability(avail);
-      if (avail && prefTime) {
-        const matchingSlot = avail.slots?.find((s) => s.time === prefTime);
+      if (avail && form.prefTime) {
+        const matchingSlot = avail.slots?.find((s) => s.time === form.prefTime);
         if (matchingSlot && !matchingSlot.available) {
-          setPrefTime('');
+          setForm((prev) => ({ ...prev, prefTime: '' }));
         }
       }
     } finally {
       setIsLoadingAvailability(false);
     }
-  };
+  }
 
   const formattedDateValue = selectedDate
     ? `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(selectedDate.getDate()).padStart(2, '0')}`
@@ -136,7 +138,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     ? `${MONTH_NAMES[selectedDate.getMonth()]} ${selectedDate.getDate()}, ${selectedDate.getFullYear()}`
     : '';
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  function handleFormChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!formattedDateValue) {
       onShowToast(false, 'Please pick your preferred date ✦');
@@ -146,21 +152,23 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     setIsSubmitting(true);
     try {
       const booking = await bookingApi.createBooking({
-        fullName: fullName.trim(),
-        contactNumber: contactNumber.trim(),
+        fullName: form.fullName.trim(),
+        contactNumber: form.contactNumber.trim(),
         preferredDate: formattedDateValue,
-        preferredTime: prefTime,
-        piercingType,
-        notes: notes.trim() || undefined,
+        preferredTime: form.prefTime,
+        piercingType: form.piercingType,
+        notes: form.notes.trim() || undefined,
       });
 
       setConfirmation(booking);
       onShowToast(true);
-      setFullName('');
-      setContactNumber('');
-      setPrefTime('');
-      setPiercingType('');
-      setNotes('');
+      setForm({
+        fullName: '',
+        contactNumber: '',
+        prefTime: '',
+        piercingType: '',
+        notes: '',
+      });
       setSelectedDate(null);
       setDayAvailability(null);
       refreshUnavailableDates();
@@ -176,7 +184,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     } finally {
       setIsSubmitting(false);
     }
-  };
+  }
 
   return (
     <section id="book" className="booking-cinematic section-dark">
@@ -188,8 +196,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           </h2>
 
           <div className="studio-hours">
-            {STUDIO_HOURS.map((hour, idx) => (
-              <div key={idx} className="hour-block">
+            {STUDIO_HOURS.map((hour) => (
+              <div key={hour.days} className="hour-block">
                 <div className="days">{hour.days}</div>
                 <div className="time">{hour.time}</div>
               </div>
@@ -218,11 +226,12 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <input
                   type="text"
                   id="fullName"
+                  name="fullName"
                   className="form-control"
                   required
                   placeholder="Babe Smith"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
+                  value={form.fullName}
+                  onChange={handleFormChange}
                 />
               </div>
 
@@ -231,11 +240,12 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <input
                   type="tel"
                   id="contactNumber"
+                  name="contactNumber"
                   className="form-control"
                   required
                   placeholder="0912 345 6789"
-                  value={contactNumber}
-                  onChange={(e) => setContactNumber(e.target.value)}
+                  value={form.contactNumber}
+                  onChange={handleFormChange}
                 />
               </div>
 
@@ -354,10 +364,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <label htmlFor="prefTime">Preferred Time</label>
                 <select
                   id="prefTime"
+                  name="prefTime"
                   className="form-control"
                   required
-                  value={prefTime}
-                  onChange={(e) => setPrefTime(e.target.value)}
+                  value={form.prefTime}
+                  onChange={handleFormChange}
                   disabled={!selectedDate || isLoadingAvailability}
                 >
                   <option value="" disabled>
@@ -400,11 +411,12 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <label htmlFor="piercingType">Piercing Type</label>
                 <select
                   id="piercingType"
+                  name="piercingType"
                   className="form-control"
                   required
                   ref={piercingSelectRef}
-                  value={piercingType}
-                  onChange={(e) => setPiercingType(e.target.value)}
+                  value={form.piercingType}
+                  onChange={handleFormChange}
                 >
                   <option value="" disabled>What are we adorning?</option>
                   {PIERCING_OPTIONS.map((opt) => (
@@ -417,10 +429,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <label htmlFor="notes">Message / Notes</label>
                 <textarea
                   id="notes"
+                  name="notes"
                   className="form-control"
                   placeholder="Any inspiration or questions?"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
+                  value={form.notes}
+                  onChange={handleFormChange}
                 ></textarea>
               </div>
 
@@ -433,4 +446,4 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       </div>
     </section>
   );
-};
+}

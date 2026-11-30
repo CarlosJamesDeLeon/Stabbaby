@@ -12,6 +12,9 @@ import java.util.Optional;
 @Repository
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
+    List<Booking> findByStatusInAndPreferredDateBetween(
+            List<BookingStatus> statuses, LocalDate firstDate, LocalDate lastDate);
+
     boolean existsByReferenceCode(String referenceCode);
 
     Optional<Booking> findByReferenceCodeAndContactNumber(String referenceCode, String contactNumber);
