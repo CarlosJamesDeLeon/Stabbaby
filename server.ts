@@ -5,7 +5,7 @@ import { createServer as createViteServer } from "vite";
 const PORT = 3000;
 
 const localBlockedDates: Array<{ id?: string; date: string; reason?: string }> = [];
-const localBookings: Array<Record<string, any>> = [];
+const javaBackendUrl = process.env.JAVA_BACKEND_URL || "http://127.0.0.1:8080";
 
 async function startServer() {
   const app = express();
@@ -16,21 +16,19 @@ async function startServer() {
     res.json(localBlockedDates);
   });
 
-  app.post("/api/bookings", (req, res) => {
+  app.post("/api/bookings", async (req, res) => {
     try {
-      const bookingData = {
-        ...req.body,
-        id: `book_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-        created_at: new Date().toISOString()
-      };
-      
-      localBookings.push(bookingData);
-      console.log(`[Booking] Stored appointment for ${bookingData.full_name || 'Client'} (${bookingData.preferred_date || 'TBD'})`);
-
-      res.json({ success: true, data: [bookingData] });
+      const response = await fetch(new URL("/api/bookings", javaBackendUrl), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(req.body),
+        signal: AbortSignal.timeout(30000),
+      });
+      const bookingResponse = await response.json();
+      res.status(response.status).json(bookingResponse);
     } catch (err) {
-      console.error("Error creating booking:", err);
-      res.status(500).json({ error: "Failed to create booking" });
+      console.error("Could not reach the Java booking API:", err);
+      res.status(502).json({ error: "Booking service unavailable" });
     }
   });
 
