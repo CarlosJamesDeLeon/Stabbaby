@@ -26,13 +26,13 @@ public class BookingController {
 
     @GetMapping("/{referenceCode}")
     public ResponseEntity<BookingResponse> get(@PathVariable String referenceCode,
-                                               @RequestParam String contactNumber) {
+            @RequestParam String contactNumber) {
         return ResponseEntity.ok(bookingService.getBooking(referenceCode, contactNumber));
     }
 
     @PatchMapping("/{referenceCode}/cancel")
     public ResponseEntity<BookingResponse> cancel(@PathVariable String referenceCode,
-                                                  @Valid @RequestBody CancelRequest request) {
+            @Valid @RequestBody CancelRequest request) {
         return ResponseEntity.ok(bookingService.cancelBooking(referenceCode, request.contactNumber()));
     }
 }

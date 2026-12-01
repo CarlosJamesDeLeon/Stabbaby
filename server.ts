@@ -4,7 +4,7 @@ import { createServer as createViteServer } from "vite";
 import { createProxyMiddleware } from "http-proxy-middleware";
 
 const PORT = 3000;
-const JAVA_API_URL = process.env.JAVA_API_URL || "http://localhost:8080";
+const JAVA_API_URL = process.env.JAVA_API_URL || process.env.JAVA_BACKEND_URL || "http://localhost:8080";
 
 async function startServer() {
   const app = express();

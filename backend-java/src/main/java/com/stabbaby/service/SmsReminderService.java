@@ -154,7 +154,7 @@ public class SmsReminderService {
                 reminder.finish(status, null, now);
                 saveStatus(reminder);
             } else if (status == SmsReminderStatus.FAILED) {
-                reminder.finish(status, "PhilSMS reported delivery failure", now);
+                reminder.finish(status, "Textbee reported delivery failure", now);
                 saveStatus(reminder);
             }
         } catch (SmsService.SmsException e) {
